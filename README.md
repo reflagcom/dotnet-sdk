@@ -222,6 +222,8 @@ var bound = client.BindClient(new ReflagContext
 var bootstrapped = bound.GetFlagsForBootstrap();
 ```
 
+The result includes the full context you pass in, so every user, company and other attribute in it is visible to the client. Bootstrap with a context that contains only what the client may see.
+
 ## Configuring
 
 The .NET SDK is configured through:
