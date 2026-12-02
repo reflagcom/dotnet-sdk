@@ -112,7 +112,8 @@ public static class ReflagFallbackProviders
             var path = BuildPath(context.SecretKeyHash);
             try
             {
-                using var stream = global::System.IO.File.OpenRead(path);
+                // Windows readers must allow the writer to replace the open file.
+                using var stream = global::System.IO.File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
                 return await JsonSerializer.DeserializeAsync<FlagsFallbackSnapshot>(stream, ReflagJson.Options, cancellationToken)
                     .ConfigureAwait(false);
             }
@@ -135,13 +136,62 @@ public static class ReflagFallbackProviders
             var path = BuildPath(context.SecretKeyHash);
             var tempPath = $"{path}.tmp-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}-{Guid.NewGuid():N}";
 
-            using (var stream = global::System.IO.File.Create(tempPath))
+            try
             {
-                await JsonSerializer.SerializeAsync(stream, snapshot, ReflagJson.Options, cancellationToken)
-                    .ConfigureAwait(false);
-            }
+                using (var stream = global::System.IO.File.Create(tempPath))
+                {
+                    await JsonSerializer.SerializeAsync(stream, snapshot, ReflagJson.Options, cancellationToken)
+                        .ConfigureAwait(false);
+                }
 
-            ReplaceFile(tempPath, path);
+                using var writerLock = await AcquireWriterLockAsync($"{path}.write-lock", cancellationToken).ConfigureAwait(false);
+                FlagsFallbackSnapshot? current;
+                try
+                {
+                    current = await LoadAsync(context, cancellationToken).ConfigureAwait(false);
+                }
+                catch (JsonException)
+                {
+                    current = null; // A corrupt file must not block recovery.
+                }
+
+                if (current is { SchemaVersion: FlagsFallbackSnapshot.CurrentSchemaVersion, FlagStateVersion: >= 0 } &&
+                    (snapshot.FlagStateVersion ?? -1) < current.FlagStateVersion.Value)
+                {
+                    return;
+                }
+
+                cancellationToken.ThrowIfCancellationRequested();
+                if (global::System.IO.File.Exists(path))
+                {
+                    global::System.IO.File.Replace(tempPath, path, destinationBackupFileName: null);
+                }
+                else
+                {
+                    global::System.IO.File.Move(tempPath, path);
+                }
+            }
+            finally
+            {
+                global::System.IO.File.Delete(tempPath);
+            }
+        }
+
+        private static async Task<FileStream> AcquireWriterLockAsync(string lockPath, CancellationToken cancellationToken)
+        {
+            for (var attempt = 0; ; attempt++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    // Leave the lock file in place; closing the handle releases the lock.
+                    return global::System.IO.File.Open(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                }
+                catch (IOException) when (attempt < 100)
+                {
+                    await Task.Delay(20, cancellationToken).ConfigureAwait(false);
+                }
+            }
         }
 
         private string BuildPath(string secretKeyHash)
@@ -257,9 +307,10 @@ public static class ReflagFallbackProviders
             FlagsFallbackSnapshot snapshot,
             CancellationToken cancellationToken = default)
         {
-            return _store.SetStringAsync(
+            return _store.SaveSnapshotAsync(
                 BuildRedisKey(context.SecretKeyHash),
                 JsonSerializer.Serialize(snapshot, ReflagJson.Options),
+                snapshot.FlagStateVersion ?? -1,
                 cancellationToken);
         }
 
@@ -417,7 +468,7 @@ public static class ReflagFallbackProviders
     {
         Task<string?> GetStringAsync(string key, CancellationToken cancellationToken = default);
 
-        Task SetStringAsync(string key, string value, CancellationToken cancellationToken = default);
+        Task SaveSnapshotAsync(string key, string value, int flagStateVersion, CancellationToken cancellationToken = default);
     }
 
     internal interface IS3ObjectStore
@@ -463,15 +514,34 @@ public static class ReflagFallbackProviders
 
     internal sealed class RedisDatabaseAdapter(IDatabase database) : IRedisStringStore
     {
+        // Compare and write on the server so different SDK processes cannot race.
+        private const string SaveSnapshotScript = """
+            local current = redis.call('GET', KEYS[1])
+            if current then
+                local ok, snapshot = pcall(cjson.decode, current)
+                if ok and type(snapshot) == 'table' and snapshot.schemaVersion == 2 then
+                    local version = snapshot.flagStateVersion
+                    if type(version) == 'number' and version >= 0
+                        and version <= 2147483647 and version % 1 == 0
+                        and version > tonumber(ARGV[2]) then
+                        return 0
+                    end
+                end
+            end
+            redis.call('SET', KEYS[1], ARGV[1])
+            return 1
+            """;
+
         public async Task<string?> GetStringAsync(string key, CancellationToken cancellationToken = default)
         {
             var result = await database.StringGetAsync(key).ConfigureAwait(false);
             return result.IsNull ? null : result.ToString();
         }
 
-        public Task SetStringAsync(string key, string value, CancellationToken cancellationToken = default)
+        public Task SaveSnapshotAsync(string key, string value, int flagStateVersion, CancellationToken cancellationToken = default)
         {
-            return database.StringSetAsync(key, value);
+            cancellationToken.ThrowIfCancellationRequested();
+            return database.ScriptEvaluateAsync(SaveSnapshotScript, [key], [value, flagStateVersion], CommandFlags.NoScriptCache);
         }
     }
 
@@ -486,10 +556,10 @@ public static class ReflagFallbackProviders
             return await handle.Store.GetStringAsync(key, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task SetStringAsync(string key, string value, CancellationToken cancellationToken = default)
+        public async Task SaveSnapshotAsync(string key, string value, int flagStateVersion, CancellationToken cancellationToken = default)
         {
             var handle = await GetHandleAsync().ConfigureAwait(false);
-            await handle.Store.SetStringAsync(key, value, cancellationToken).ConfigureAwait(false);
+            await handle.Store.SaveSnapshotAsync(key, value, flagStateVersion, cancellationToken).ConfigureAwait(false);
         }
 
         private Task<RedisConnectionHandle> GetHandleAsync()
@@ -568,16 +638,6 @@ public static class ReflagFallbackProviders
             await client.UploadObjectAsync(bucket, objectName, "application/json", stream, cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
         }
-    }
-
-    private static void ReplaceFile(string sourcePath, string destinationPath)
-    {
-        if (global::System.IO.File.Exists(destinationPath))
-        {
-            global::System.IO.File.Delete(destinationPath);
-        }
-
-        global::System.IO.File.Move(sourcePath, destinationPath);
     }
 
     private static string BuildSnapshotFileName(string secretKeyHash)

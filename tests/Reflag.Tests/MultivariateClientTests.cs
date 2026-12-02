@@ -151,7 +151,7 @@ public sealed class MultivariateClientTests
                 await client.FlushAsync();
             }
 
-            var file = Assert.Single(Directory.GetFiles(directory));
+            var file = Assert.Single(Directory.GetFiles(directory, "*.json"));
             Assert.StartsWith("flags-fallback-v2-", Path.GetFileName(file));
             using (var saved = JsonDocument.Parse(File.ReadAllText(file)))
             {

@@ -154,7 +154,7 @@ public sealed class BootstrapPrivacyTests
                 await client.FlushAsync();
             }
 
-            var file = Assert.Single(Directory.GetFiles(directory));
+            var file = Assert.Single(Directory.GetFiles(directory, "*.json"));
             var saved = JsonNode.Parse(File.ReadAllText(file))!;
             Assert.False(saved["flags"]![0]!["secret"]!.GetValue<bool>());
             Assert.True(saved["flags"]![1]!["secret"]!.GetValue<bool>());
