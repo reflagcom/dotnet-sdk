@@ -181,6 +181,10 @@ var client = new ReflagClient(new ReflagClientOptions
 });
 ```
 
+The file and Redis providers use `flagStateVersion` to prevent older snapshots from
+replacing newer ones. The Redis provider needs `EVAL`, `GET`, and `SET` permissions to
+compare and write in one operation.
+
 ## Bootstrapping client-side applications
 
 If you are serializing flags into another runtime or handing them off to a client application, use `GetFlagsForBootstrap(...)`.
