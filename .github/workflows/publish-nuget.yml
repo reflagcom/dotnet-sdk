@@ -76,3 +76,58 @@ jobs:
               --api-key "$NUGET_API_KEY" \
               --skip-duplicate
           done
+
+  docs:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: reflag-docs-sync
+      cancel-in-progress: false
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: sdk
+
+      - name: Checkout docs
+        uses: actions/checkout@v4
+        with:
+          repository: reflagcom/docs
+          ssh-key: ${{ secrets.DOCS_DEPLOY_KEY }}
+          path: reflag-docs
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Copy the released README into the docs
+        run: node reflag-docs/.github/scripts/sdk-readme.mjs sync --sdk dotnet-sdk --source sdk --destination reflag-docs
+
+      - name: Check docs
+        working-directory: reflag-docs
+        run: node .github/scripts/check-sdk-docs.mjs
+
+      - name: Commit and push
+        working-directory: reflag-docs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@reflag.com"
+          git add supported-languages .generated/sdk-readmes
+          if git diff --cached --quiet; then
+            echo "Docs already match $RELEASE_TAG."
+            exit 0
+          fi
+          git commit -m "Update .NET SDK documentation to $RELEASE_TAG"
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
