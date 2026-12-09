@@ -19,10 +19,12 @@ public sealed class CloudFallbackProviderTests
             {
                 SecretKeyHash = "0123456789abcdef-fedcba9876543210",
             },
-            CreateSnapshot("flag-a"));
+            CreateSnapshot("flag-a", flagStateVersion: 4));
 
+        Assert.Empty(store.Reads);
         var write = Assert.Single(store.Writes);
         Assert.Equal("reflag:flags-fallback:v2:0123456789abcdef", write.Key);
+        Assert.Equal(4, write.FlagStateVersion);
         Assert.Equal("flag-a", JsonSerializer.Deserialize<FlagsFallbackSnapshot>(write.Value, ReflagJson.Options)!.Flags[0].Key);
     }
 
@@ -196,11 +198,12 @@ public sealed class CloudFallbackProviderTests
         }
     }
 
-    private static FlagsFallbackSnapshot CreateSnapshot(string key)
+    private static FlagsFallbackSnapshot CreateSnapshot(string key, int? flagStateVersion = null)
     {
         return new FlagsFallbackSnapshot
         {
             SchemaVersion = 2,
+            FlagStateVersion = flagStateVersion,
             SavedAt = new DateTimeOffset(2026, 4, 16, 12, 0, 0, TimeSpan.Zero),
             Flags =
             [
@@ -218,7 +221,7 @@ public sealed class CloudFallbackProviderTests
 
         public List<string> Reads { get; } = new();
 
-        public List<(string Key, string Value)> Writes { get; } = new();
+        public List<(string Key, string Value, int FlagStateVersion)> Writes { get; } = new();
 
         public Task<string?> GetStringAsync(string key, CancellationToken cancellationToken = default)
         {
@@ -226,9 +229,9 @@ public sealed class CloudFallbackProviderTests
             return Task.FromResult(ReadValue);
         }
 
-        public Task SetStringAsync(string key, string value, CancellationToken cancellationToken = default)
+        public Task SaveSnapshotAsync(string key, string value, int flagStateVersion, CancellationToken cancellationToken = default)
         {
-            Writes.Add((key, value));
+            Writes.Add((key, value, flagStateVersion));
             return Task.CompletedTask;
         }
     }
