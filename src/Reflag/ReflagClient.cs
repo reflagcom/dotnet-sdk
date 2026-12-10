@@ -241,7 +241,7 @@ public sealed class ReflagClient : IAsyncDisposable
             {
                 _logger.LogWarning(
                     "flag \"{FlagKey}\" returned {ActualType}; expected {ExpectedType}. Using the default value.",
-                    key,
+                    LogValue.Sanitize(key),
                     FlagValueConversion.DescribeKind(element.ValueKind),
                     typeof(T).Name);
             }
@@ -1177,8 +1177,8 @@ public sealed class ReflagClient : IAsyncDisposable
 
         _logger.LogWarning(
             "flag \"{FlagKey}\": targeting rules could not be fully evaluated: {EvaluationErrors}",
-            flag.FlagKey,
-            string.Join("; ", flag.Errors.Select(error => error.Message)));
+            LogValue.Sanitize(flag.FlagKey),
+            LogValue.Sanitize(string.Join("; ", flag.Errors.Select(error => error.Message))));
     }
 
     private void TryQueueCheckEvent(
@@ -1212,7 +1212,7 @@ public sealed class ReflagClient : IAsyncDisposable
         }
         catch (Exception error)
         {
-            _logger.LogError(error, "failed to send check event for \"{FlagKey}\"", flag.FlagKey);
+            _logger.LogError(error, "failed to send check event for \"{FlagKey}\"", LogValue.Sanitize(flag.FlagKey));
         }
     }
 
