@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/reflagcom/dotnet-sdk/compare/v0.4.0...v0.4.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* prevent stale fallback snapshot writes ([#28](https://github.com/reflagcom/dotnet-sdk/issues/28)) ([cfa12df](https://github.com/reflagcom/dotnet-sdk/commit/cfa12df4d71215c036886669446767879387f80d))
+
 ## [0.4.0](https://github.com/reflagcom/dotnet-sdk/compare/v0.3.1...v0.4.0) (2026-12-02)
 
 
