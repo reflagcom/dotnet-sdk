@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.2](https://github.com/reflagcom/dotnet-sdk/compare/v0.4.1...v0.4.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* let .NET Standard libraries set init-only properties on .NET 10 ([#32](https://github.com/reflagcom/dotnet-sdk/issues/32)) ([a71b3e2](https://github.com/reflagcom/dotnet-sdk/commit/a71b3e2e006cfd316a2b23712de520441fbd728d))
+* report ReflagClient as the disposed object on .NET 10 ([#33](https://github.com/reflagcom/dotnet-sdk/issues/33)) ([43de9db](https://github.com/reflagcom/dotnet-sdk/commit/43de9db525bfc60670693c563aec4c71b2746f8c))
+
 ## [0.4.1](https://github.com/reflagcom/dotnet-sdk/compare/v0.4.0...v0.4.1) (2026-12-09)
 
 
