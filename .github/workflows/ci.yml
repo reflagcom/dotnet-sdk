@@ -36,3 +36,6 @@ jobs:
 
       - name: Test solution on .NET 10 and .NET 8
         run: dotnet test dotnet-sdk.sln --configuration Release --no-build --logger "console;verbosity=minimal"
+
+      - name: Pack and verify NuGet dependencies
+        run: bash .github/scripts/pack.sh

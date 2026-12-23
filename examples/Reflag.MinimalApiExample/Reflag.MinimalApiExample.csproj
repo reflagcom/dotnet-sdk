@@ -7,5 +7,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Reflag/Reflag.csproj" />
+    <ProjectReference Include="../../src/Reflag.AzureBlob/Reflag.AzureBlob.csproj" />
   </ItemGroup>
 </Project>

@@ -38,7 +38,7 @@ public static class ReflagMinimalApiExampleApp
         }
         else if (!string.IsNullOrWhiteSpace(azureBlobContainer))
         {
-            flagsFallbackProvider = ReflagFallbackProviders.AzureBlob(new AzureBlobFallbackProviderOptions
+            flagsFallbackProvider = AzureBlobFallbackProvider.Create(new AzureBlobFallbackProviderOptions
             {
                 ConnectionString = builder.Configuration["AZURE_STORAGE_CONNECTION_STRING"],
                 ContainerName = azureBlobContainer,

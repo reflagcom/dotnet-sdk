@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(LibraryFramework)</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Reflag.RuntimeSDK" Version="[$(VersionUnderTest)]" />
+    <PackageReference Include="Reflag.RuntimeSDK.AzureBlob" Version="[$(VersionUnderTest)]" />
+    <PackageReference Include="Reflag.RuntimeSDK.Gcs" Version="[$(VersionUnderTest)]" />
+    <PackageReference Include="Reflag.RuntimeSDK.Redis" Version="[$(VersionUnderTest)]" />
+    <PackageReference Include="Reflag.RuntimeSDK.S3" Version="[$(VersionUnderTest)]" />
+  </ItemGroup>
+</Project>

@@ -586,15 +586,6 @@ internal static class AsyncHelpers
         return await task.ConfigureAwait(false);
     }
 
-    public static Task<string> ReadToEndAsync(StreamReader reader, CancellationToken cancellationToken)
-    {
-#if NETSTANDARD2_0
-        return WaitAsync(reader.ReadToEndAsync(), cancellationToken);
-#else
-        return reader.ReadToEndAsync(cancellationToken);
-#endif
-    }
-
     public static async Task<T> WithRetryAsync<T>(
         Func<Task<T>> action,
         Action<Exception> onFailedTry,

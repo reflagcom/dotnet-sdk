@@ -10,7 +10,7 @@ public sealed class CloudFallbackProviderTests
     public async Task Redis_SaveAsync_uses_expected_default_key()
     {
         var store = new FakeRedisStringStore();
-        var provider = new ReflagFallbackProviders.RedisFlagsFallbackProvider(
+        var provider = new RedisFlagsFallbackProvider(
             new RedisFallbackProviderOptions(),
             store);
 
@@ -32,7 +32,7 @@ public sealed class CloudFallbackProviderTests
     public async Task Redis_LoadAsync_returns_null_when_value_is_missing()
     {
         var store = new FakeRedisStringStore();
-        var provider = new ReflagFallbackProviders.RedisFlagsFallbackProvider(
+        var provider = new RedisFlagsFallbackProvider(
             new RedisFallbackProviderOptions(),
             store);
 
@@ -48,7 +48,7 @@ public sealed class CloudFallbackProviderTests
     [Fact]
     public void Redis_BuildRedisKey_trims_custom_prefix()
     {
-        var provider = new ReflagFallbackProviders.RedisFlagsFallbackProvider(
+        var provider = new RedisFlagsFallbackProvider(
             new RedisFallbackProviderOptions
             {
                 KeyPrefix = "custom:prefix::",
@@ -62,7 +62,7 @@ public sealed class CloudFallbackProviderTests
     public async Task S3_SaveAsync_uses_expected_default_object_key()
     {
         var store = new FakeS3ObjectStore();
-        var provider = new ReflagFallbackProviders.S3FlagsFallbackProvider(
+        var provider = new S3FlagsFallbackProvider(
             new S3FallbackProviderOptions
             {
                 Bucket = "reflag-bucket",
@@ -86,7 +86,7 @@ public sealed class CloudFallbackProviderTests
     public async Task S3_LoadAsync_returns_null_when_object_is_missing()
     {
         var store = new FakeS3ObjectStore();
-        var provider = new ReflagFallbackProviders.S3FlagsFallbackProvider(
+        var provider = new S3FlagsFallbackProvider(
             new S3FallbackProviderOptions
             {
                 Bucket = "reflag-bucket",
@@ -108,7 +108,7 @@ public sealed class CloudFallbackProviderTests
     public void S3_requires_bucket()
     {
         var error = Assert.Throws<ArgumentException>(() =>
-            ReflagFallbackProviders.S3(new S3FallbackProviderOptions()));
+            S3FallbackProvider.Create(new S3FallbackProviderOptions()));
 
         Assert.Contains(nameof(S3FallbackProviderOptions.Bucket), error.Message);
     }
@@ -117,7 +117,7 @@ public sealed class CloudFallbackProviderTests
     public async Task Gcs_SaveAsync_uses_expected_default_object_key()
     {
         var store = new FakeGcsObjectStore();
-        var provider = new ReflagFallbackProviders.GcsFlagsFallbackProvider(
+        var provider = new GcsFlagsFallbackProvider(
             new GcsFallbackProviderOptions
             {
                 Bucket = "reflag-gcs-bucket",
@@ -144,7 +144,7 @@ public sealed class CloudFallbackProviderTests
         {
             DownloadContent = JsonSerializer.Serialize(CreateSnapshot("flag-d"), ReflagJson.Options),
         };
-        var provider = new ReflagFallbackProviders.GcsFlagsFallbackProvider(
+        var provider = new GcsFlagsFallbackProvider(
             new GcsFallbackProviderOptions
             {
                 Bucket = "reflag-gcs-bucket",
@@ -166,7 +166,7 @@ public sealed class CloudFallbackProviderTests
     [Fact]
     public void Gcs_BuildObjectKey_trims_custom_prefix()
     {
-        var provider = new ReflagFallbackProviders.GcsFlagsFallbackProvider(
+        var provider = new GcsFlagsFallbackProvider(
             new GcsFallbackProviderOptions
             {
                 Bucket = "reflag-gcs-bucket",
@@ -188,7 +188,7 @@ public sealed class CloudFallbackProviderTests
         try
         {
             var error = Assert.Throws<InvalidOperationException>(() =>
-                ReflagFallbackProviders.Redis(new RedisFallbackProviderOptions()));
+                RedisFallbackProvider.Create(new RedisFallbackProviderOptions()));
 
             Assert.Contains("REDIS_URL", error.Message);
         }
@@ -215,7 +215,7 @@ public sealed class CloudFallbackProviderTests
         };
     }
 
-    private sealed class FakeRedisStringStore : ReflagFallbackProviders.IRedisStringStore
+    private sealed class FakeRedisStringStore : IRedisStringStore
     {
         public string? ReadValue { get; init; }
 
@@ -236,7 +236,7 @@ public sealed class CloudFallbackProviderTests
         }
     }
 
-    private sealed class FakeS3ObjectStore : ReflagFallbackProviders.IS3ObjectStore
+    private sealed class FakeS3ObjectStore : IS3ObjectStore
     {
         public string? ReadValue { get; init; }
 
@@ -257,7 +257,7 @@ public sealed class CloudFallbackProviderTests
         }
     }
 
-    private sealed class FakeGcsObjectStore : ReflagFallbackProviders.IGcsObjectStore
+    private sealed class FakeGcsObjectStore : IGcsObjectStore
     {
         public string? DownloadContent { get; init; }
 

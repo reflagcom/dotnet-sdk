@@ -62,7 +62,7 @@ When configured, the `/` endpoint reports:
 
 ## Optional: Azure Blob fallback snapshots
 
-The example can wire `ReflagFallbackProviders.AzureBlob(...)` automatically when you set:
+The example can wire `AzureBlobFallbackProvider.Create(...)` automatically when you set:
 
 ```bash
 export AZURE_STORAGE_CONNECTION_STRING='UseDevelopmentStorage=true'

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Shared/FallbackProvider.props" />
+
+  <PropertyGroup>
+    <PackageId>Reflag.RuntimeSDK.AzureBlob</PackageId>
+    <Description>Azure Blob Storage fallback provider for the Reflag .NET SDK.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.22.2" />
+  </ItemGroup>
+</Project>

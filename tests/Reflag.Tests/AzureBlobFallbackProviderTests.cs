@@ -10,7 +10,7 @@ public sealed class AzureBlobFallbackProviderTests
     public async Task SaveAsync_writes_snapshot_to_expected_default_blob_name()
     {
         var container = new FakeAzureBlobContainerClient();
-        var provider = new ReflagFallbackProviders.AzureBlobFlagsFallbackProvider(
+        var provider = new AzureBlobFlagsFallbackProvider(
             new AzureBlobFallbackProviderOptions(),
             container);
 
@@ -49,7 +49,7 @@ public sealed class AzureBlobFallbackProviderTests
     public async Task LoadAsync_returns_null_when_blob_is_missing()
     {
         var container = new FakeAzureBlobContainerClient();
-        var provider = new ReflagFallbackProviders.AzureBlobFlagsFallbackProvider(
+        var provider = new AzureBlobFlagsFallbackProvider(
             new AzureBlobFallbackProviderOptions(),
             container);
 
@@ -85,7 +85,7 @@ public sealed class AzureBlobFallbackProviderTests
                 ReflagJson.Options),
         };
 
-        var provider = new ReflagFallbackProviders.AzureBlobFlagsFallbackProvider(
+        var provider = new AzureBlobFlagsFallbackProvider(
             new AzureBlobFallbackProviderOptions(),
             container);
 
@@ -106,7 +106,7 @@ public sealed class AzureBlobFallbackProviderTests
     [Fact]
     public void BuildBlobName_uses_trimmed_custom_prefix()
     {
-        var provider = new ReflagFallbackProviders.AzureBlobFlagsFallbackProvider(
+        var provider = new AzureBlobFlagsFallbackProvider(
             new AzureBlobFallbackProviderOptions
             {
                 BlobNamePrefix = "/custom/prefix/",
@@ -122,7 +122,7 @@ public sealed class AzureBlobFallbackProviderTests
     public void AzureBlob_requires_container_name_when_container_client_is_not_supplied()
     {
         var error = Assert.Throws<ArgumentException>(() =>
-            ReflagFallbackProviders.AzureBlob(new AzureBlobFallbackProviderOptions
+            AzureBlobFallbackProvider.Create(new AzureBlobFallbackProviderOptions
             {
                 ConnectionString = "UseDevelopmentStorage=true",
             }));
@@ -134,7 +134,7 @@ public sealed class AzureBlobFallbackProviderTests
     public void AzureBlob_requires_connection_string_when_container_client_is_not_supplied()
     {
         var error = Assert.Throws<InvalidOperationException>(() =>
-            ReflagFallbackProviders.AzureBlob(new AzureBlobFallbackProviderOptions
+            AzureBlobFallbackProvider.Create(new AzureBlobFallbackProviderOptions
             {
                 ContainerName = "reflag-snapshots",
             }));
@@ -142,7 +142,7 @@ public sealed class AzureBlobFallbackProviderTests
         Assert.Contains("AZURE_STORAGE_CONNECTION_STRING", error.Message);
     }
 
-    private sealed class FakeAzureBlobContainerClient : ReflagFallbackProviders.IAzureBlobContainerClient
+    private sealed class FakeAzureBlobContainerClient : IAzureBlobContainerClient
     {
         public string? DownloadContent { get; init; }
 

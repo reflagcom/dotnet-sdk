@@ -1,0 +1,29 @@
+<Project>
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Ship XML docs without requiring a comment on every public member. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Authors>Reflag</Authors>
+    <RootNamespace>Reflag</RootNamespace>
+    <!-- Use the SDK release version for every provider package and assembly. -->
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../version.txt').Trim())</Version>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" Link="README.md" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" Link="LICENSE" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Each assembly declaring init-only properties needs its own IsExternalInit forwarder. -->
+    <Compile Include="../Reflag/Internal/Compatibility.cs" Link="Internal/Compatibility.cs" />
+    <Compile Include="../Shared/FallbackProviderSupport.cs" Link="Internal/FallbackProviderSupport.cs" />
+    <InternalsVisibleTo Include="Reflag.Tests" />
+    <ProjectReference Include="../Reflag/Reflag.csproj" />
+  </ItemGroup>
+</Project>

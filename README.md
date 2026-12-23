@@ -151,10 +151,15 @@ Built-in providers:
 
 - `ReflagFallbackProviders.Static(...)`
 - `ReflagFallbackProviders.File(...)`
-- `ReflagFallbackProviders.AzureBlob(...)`
-- `ReflagFallbackProviders.Redis(...)`
-- `ReflagFallbackProviders.S3(...)`
-- `ReflagFallbackProviders.Gcs(...)`
+
+Providers that need a storage SDK ship as separate packages, so `Reflag.RuntimeSDK` itself does not depend on any of them. Install the package for the store you use, for example `dotnet add package Reflag.RuntimeSDK.Redis`:
+
+| Package | Provider | Storage SDK |
+| --- | --- | --- |
+| `Reflag.RuntimeSDK.AzureBlob` | `AzureBlobFallbackProvider.Create(...)` | `Azure.Storage.Blobs` |
+| `Reflag.RuntimeSDK.Redis` | `RedisFallbackProvider.Create(...)` | `StackExchange.Redis` |
+| `Reflag.RuntimeSDK.S3` | `S3FallbackProvider.Create(...)` | `AWSSDK.S3` |
+| `Reflag.RuntimeSDK.Gcs` | `GcsFallbackProvider.Create(...)` | `Google.Cloud.Storage.V1` |
 
 Static fallbacks can contain Boolean or JSON values:
 
@@ -177,6 +182,18 @@ var client = new ReflagClient(new ReflagClientOptions
     FlagsFallbackProvider = ReflagFallbackProviders.File(new FileFallbackProviderOptions
     {
         Directory = Path.Combine(AppContext.BaseDirectory, ".reflag"),
+    }),
+});
+```
+
+Redis fallback example, using the `Reflag.RuntimeSDK.Redis` package:
+
+```csharp
+var client = new ReflagClient(new ReflagClientOptions
+{
+    FlagsFallbackProvider = RedisFallbackProvider.Create(new RedisFallbackProviderOptions
+    {
+        ConnectionMultiplexer = connectionMultiplexer,
     }),
 });
 ```
@@ -539,6 +556,19 @@ var bound = client.BindClient(
 ## Remote config
 
 Remote config is not supported by this SDK. Use [multivariate flags](#multivariate-flags) for configuration values instead.
+
+## Upgrading from 0.4.x
+
+The Azure Blob, Redis, S3 and GCS fallback providers moved out of `Reflag.RuntimeSDK` into their own packages, so the core package no longer depends on `Azure.Storage.Blobs`, `StackExchange.Redis`, `AWSSDK.S3` or `Google.Cloud.Storage.V1`. If you use one of them, add its package and change the call. Storage keys and the snapshot format are unchanged.
+
+| Before | After | Package |
+| --- | --- | --- |
+| `ReflagFallbackProviders.AzureBlob(...)` | `AzureBlobFallbackProvider.Create(...)` | `Reflag.RuntimeSDK.AzureBlob` |
+| `ReflagFallbackProviders.Redis(...)` | `RedisFallbackProvider.Create(...)` | `Reflag.RuntimeSDK.Redis` |
+| `ReflagFallbackProviders.S3(...)` | `S3FallbackProvider.Create(...)` | `Reflag.RuntimeSDK.S3` |
+| `ReflagFallbackProviders.Gcs(...)` | `GcsFallbackProvider.Create(...)` | `Reflag.RuntimeSDK.Gcs` |
+
+The options classes keep their names and properties but now live in the provider assemblies, so recompile applications and libraries that use these providers. If your code used one of the storage SDKs only because `Reflag.RuntimeSDK` brought it in, reference that SDK directly.
 
 ## Upgrading from 0.2.x to 0.3.0
 

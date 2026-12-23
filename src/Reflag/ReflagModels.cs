@@ -1,10 +1,6 @@
 using System.Text.Json.Serialization;
-using Amazon.S3;
-using Azure.Storage.Blobs;
-using Google.Cloud.Storage.V1;
 using Microsoft.Extensions.Logging;
 using Reflag.Internal;
-using StackExchange.Redis;
 
 namespace Reflag;
 
@@ -168,44 +164,4 @@ public interface IFlagsFallbackProvider
 public sealed class FileFallbackProviderOptions
 {
     public string? Directory { get; init; }
-}
-
-public sealed class AzureBlobFallbackProviderOptions
-{
-    public BlobContainerClient? ContainerClient { get; init; }
-
-    public string? ConnectionString { get; init; }
-
-    public string? ContainerName { get; init; }
-
-    public string? BlobNamePrefix { get; init; }
-}
-
-public sealed class RedisFallbackProviderOptions
-{
-    public IDatabase? Database { get; init; }
-
-    public IConnectionMultiplexer? ConnectionMultiplexer { get; init; }
-
-    public string? ConnectionString { get; init; }
-
-    public string? KeyPrefix { get; init; }
-}
-
-public sealed class S3FallbackProviderOptions
-{
-    public string Bucket { get; init; } = string.Empty;
-
-    public IAmazonS3? Client { get; init; }
-
-    public string? KeyPrefix { get; init; }
-}
-
-public sealed class GcsFallbackProviderOptions
-{
-    public string Bucket { get; init; } = string.Empty;
-
-    public StorageClient? Client { get; init; }
-
-    public string? KeyPrefix { get; init; }
 }

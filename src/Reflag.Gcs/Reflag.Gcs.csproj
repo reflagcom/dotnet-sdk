@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Shared/FallbackProvider.props" />
+
+  <PropertyGroup>
+    <PackageId>Reflag.RuntimeSDK.Gcs</PackageId>
+    <Description>Google Cloud Storage fallback provider for the Reflag .NET SDK.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Cloud.Storage.V1" Version="4.10.0" />
+  </ItemGroup>
+</Project>
