@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/reflagcom/dotnet-sdk/compare/v0.4.2...v0.5.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* ReflagFallbackProviders.AzureBlob, .Redis, .S3 and .Gcs are replaced by AzureBlobFallbackProvider.Create, RedisFallbackProvider.Create, S3FallbackProvider.Create and GcsFallbackProvider.Create in the new packages. The four *FallbackProviderOptions classes keep their names and members but move to the provider assemblies, so code that uses them must be recompiled.
+
+### Features
+
+* move storage-backed fallback providers into separate packages ([#31](https://github.com/reflagcom/dotnet-sdk/issues/31)) ([02a35d9](https://github.com/reflagcom/dotnet-sdk/commit/02a35d9e3229bb7ce17fbe92eedf6b8d17829093))
+
 ## [0.4.2](https://github.com/reflagcom/dotnet-sdk/compare/v0.4.1...v0.4.2) (2026-12-23)
 
 
