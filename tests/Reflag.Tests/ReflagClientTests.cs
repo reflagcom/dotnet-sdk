@@ -163,7 +163,8 @@ public sealed class ReflagClientTests
         await AssertDisposedAsync(() => client.InitializeAsync());
         await AssertDisposedAsync(() => client.FlushAsync());
         await AssertDisposedAsync(() => client.RefreshFlagsAsync());
-        AssertDisposed(() => client.GetFlagDefinitions());
+        var exception = Assert.Throws<ObjectDisposedException>(() => client.GetFlagDefinitions());
+        Assert.Equal(nameof(ReflagClient), exception.ObjectName);
         AssertDisposed(() => client.GetFlag("missing-flag", new ReflagContext()));
         AssertDisposed(() => client.GetFlagsForBootstrap(new ReflagContext()));
         AssertDisposed(() => client.BindClient(new ReflagContext()));

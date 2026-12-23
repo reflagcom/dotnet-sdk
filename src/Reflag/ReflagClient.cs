@@ -1320,14 +1320,12 @@ public sealed class ReflagClient : IAsyncDisposable
 
     private void EnsureNotDisposed()
     {
-#if NETSTANDARD2_0
+#pragma warning disable CA1513 // ThrowIf uses the fully qualified type name, not the short client name.
         if (_disposed)
         {
             throw new ObjectDisposedException(nameof(ReflagClient));
         }
-#else
-        ObjectDisposedException.ThrowIf(_disposed, nameof(ReflagClient));
-#endif
+#pragma warning restore CA1513
     }
 
     private static ReflagTelemetryOptions? NormalizeTelemetryOptions(ReflagTelemetryOptions? telemetryOptions)
